@@ -6,7 +6,7 @@ app.use = express.json();
 const mesajlar = [];
 
 app.get("/",(req,res)=>{
-    res.send("HELLO WORLD MY NAME İS EMİRHAN HARPUT");
+    res.send("HELLO WORLD");
 });
 
 app.post("/mesajlar",(req,res)=>{
