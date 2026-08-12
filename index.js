@@ -1,46 +1,29 @@
-const http = require("http");
-const { stringify } = require("querystring");
+const express = require("express");
+const app = express();
+const port = 3000;
 
+app.use(express.json());
 const mesajlar = [];
 
-const server = http.createServer((req,res) => {
-    console.log(req.method,req.url);
-    res.setHeader("Content-Type","application/json;charset=utf-8");
-
-    if (req.method === "GET" && req.url === "/mesajlar"){
-        res.statusCode = 200;
-        res.end(JSON.stringify(mesajlar));
-        return;
-    }
-
-    if (req.method === "POST" && req.url === "/mesajlar"){
-        let govde = "";
-        
-        req.on("data",(parca)=> {
-            govde = govde + parca;
-        });
-
-        req.on("end",()=>{
-           try{
-            const YeniMesaj =JSON.parse(govde);
-            mesajlar.push(YeniMesaj);
-
-            res.statusCode = 201;
-            res.end(JSON.stringify({
-                bilgi : "Belge Kaydedildi.",
-                toplam : mesajlar.length
-            }));
-           } catch (hata) {
-            res.statusCode = 400;
-            res.end(JSON.stringify({hata : "Gecersiz JSON"}));
-           }
-        });
-        return;
-    }
-    res.statusCode = 404;
-    res.end(JSON.stringify({hata : "Böyle bir sayfa bulunamadi"}));
+app.get("/",(req,res)=>{
+    res.send("ANA SAYFA");
 });
 
-server.listen(3000,() => {
-    console.log("Server ayakta : http://localhost:3000");
+app.get("/mesajlar",(req,res) => {
+    res.json(mesajlar);
 });
+
+app.post("/mesajlar",(req,res) => {
+    const YeniMesaj = req.body;
+    mesajlar.push(YeniMesaj);
+
+    res.status(201).json({
+        bilgi : "Mesaj kaydedildi.",
+        toplam : mesajlar.length
+    });
+});
+
+app.listen(port,()=>{
+    console.log("Server ayakta : http://localhost:"+port);
+});
+
